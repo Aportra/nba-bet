@@ -1,4 +1,4 @@
-"""Module for scraping NBA player prop odds from DraftKings and uploading to BigQuery."""
+"""Module for scraping NBA player prop odds from DraftKings and uploading to Postgres."""
 import json
 import yaml
 import time
