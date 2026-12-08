@@ -8,7 +8,6 @@ from datetime import timedelta,timezone
 import utils
 import requests
 import pandas as pd
-import pandas_gbq
 import os
 
 current_wd = os.getcwd()
@@ -70,15 +69,10 @@ def gather_odds():
             output['Date_Updated'].append(pd.to_datetime(dt.today()))
 
     df = pd.DataFrame(output)
-    pandas_gbq.to_gbq(
-        df,
-        project_id="miscellaneous-projects-444203",
-        destination_table="miscellaneous-projects-444203.capstone_data.player_points_odds",
-        if_exists="append"
-    )
     psql.upload_data(df, 'player_points_odds')
     psql.close()
 
     utils.send_message("player odds gathered and uploaded")
 
     return df
+gather_odds()
