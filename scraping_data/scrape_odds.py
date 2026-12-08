@@ -5,7 +5,7 @@ import time
 import traceback
 from datetime import datetime as dt
 from datetime import timedelta,timezone
-from scraping_data import utils
+import utils
 import requests
 import pandas as pd
 import pandas_gbq
