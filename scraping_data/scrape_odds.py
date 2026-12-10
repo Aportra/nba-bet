@@ -6,6 +6,7 @@ import traceback
 from datetime import datetime as dt
 from datetime import timedelta,timezone
 import utils
+import get_matchups
 import requests
 import pandas as pd
 import os
@@ -75,4 +76,11 @@ def gather_odds():
     utils.send_message("player odds gathered and uploaded")
 
     return df
-gather_odds()
+
+
+matchups = get_matchups()
+
+if len(matchups) == 0:
+    print("no games today")
+else:
+    gather_odds()
