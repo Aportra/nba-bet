@@ -6,7 +6,7 @@ import traceback
 from datetime import datetime as dt
 from datetime import timedelta,timezone
 import utils
-import get_matchups
+from todays_matchups import get_matchups
 import requests
 import pandas as pd
 import os
