@@ -57,17 +57,19 @@ def gather_odds():
         data = process_categories(events)
     else:
         data = process_categories(events)
-
-    parsed_json = data[0]['bookmakers'][0]['markets'][0]['outcomes']
     output = {'Player':[],'points':[],'Over':[],'Under':[],'Date_Updated':[]}
-    for i in range(len(parsed_json)):
-        if parsed_json[i]['name'] == 'Over':
-            output['Over'].append(parsed_json[i]['price'])
-            output['Player'].append(parsed_json[i]['description'])
-            output['points'].append(parsed_json[i]['point'])
-        else:
-            output['Under'].append(parsed_json[i]['price'])
-            output['Date_Updated'].append(pd.to_datetime(dt.today()))
+    for j in range(len(data)):
+        if not j.get('bookmakers'):
+            continue
+        parsed_json = data[j]['bookmakers'][0]['markets'][0]['outcomes']
+        for i in range(len(parsed_json)):
+            if parsed_json[i]['name'] == 'Over':
+                output['Over'].append(parsed_json[i]['price'])
+                output['Player'].append(parsed_json[i]['description'])
+                output['points'].append(parsed_json[i]['point'])
+            else:
+                output['Under'].append(parsed_json[i]['price'])
+                output['Date_Updated'].append(pd.to_datetime(dt.today()))
 
     df = pd.DataFrame(output)
     psql.upload_data(df, 'player_points_odds')
