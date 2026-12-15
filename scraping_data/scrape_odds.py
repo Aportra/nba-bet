@@ -58,17 +58,17 @@ def gather_odds():
     else:
         data = process_categories(events)
     output = {'Player':[],'points':[],'Over':[],'Under':[],'Date_Updated':[]}
-    for j in range(len(data)):
-        if not j.get('bookmakers'):
+    for games in range(len(data)):
+        if not data[games].get('bookmakers'):
             continue
-        parsed_json = data[j]['bookmakers'][0]['markets'][0]['outcomes']
-        for i in range(len(parsed_json)):
-            if parsed_json[i]['name'] == 'Over':
-                output['Over'].append(parsed_json[i]['price'])
-                output['Player'].append(parsed_json[i]['description'])
-                output['points'].append(parsed_json[i]['point'])
+        parsed_json = data[games]['bookmakers'][0]['markets'][0]['outcomes']
+        for outcome in range(len(parsed_json)):
+            if parsed_json[outcome]['name'] == 'Over':
+                output['Over'].append(parsed_json[outcome]['price'])
+                output['Player'].append(parsed_json[outcome]['description'])
+                output['points'].append(parsed_json[outcome]['point'])
             else:
-                output['Under'].append(parsed_json[i]['price'])
+                output['Under'].append(parsed_json[outcome]['price'])
                 output['Date_Updated'].append(pd.to_datetime(dt.today()))
 
     df = pd.DataFrame(output)
