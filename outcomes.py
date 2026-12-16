@@ -1,10 +1,8 @@
-import pandas_gbq
 import pandas as pd
 from datetime import datetime as dt
 from scraping_data import utils
 
 
-from google.oauth2 import service_account
 def clean_player_name(name):
     """Standardizes player names by removing special characters and handling known name variations."""
     name = name.lower().strip()  # Convert to lowercase & remove extra spaces

@@ -1,13 +1,11 @@
 """Module for cleaning and processing current NBA player data before uploading to Postgres."""
 
 from datetime import datetime as dt
-from google.oauth2 import service_account
 from scraping_data.utils import send_message
 from scraping_data.utils import psql
 
 import numpy as np
 import pandas as pd
-import pandas_gbq
 import unicodedata
 
 
@@ -20,7 +18,7 @@ def remove_accents(input_str):
     Returns:
         str: String without accents.
     """
-    return ''.join(c for c in unicodedata.normalize('NFKD', input_str) if not unicodedata.combining(c))
+    return ''.join(c for c in unicodedata.normalize('NFKD', input_str) if not unicodedata.combining(c)) 
 
 
 def convert_minutes_to_decimal(min_played):

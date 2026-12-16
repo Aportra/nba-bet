@@ -70,7 +70,7 @@ def scrape_current_games(retries, run_date, days_back):
             # Upload team data
             psql.upload_data(df, psql_table_id)
             game_ids = df[df['game_date'] == scrape_date]['game_id'].unique().tolist()
-
+            print(game_ids)
             games = []
             player_adv_games = []
 
@@ -84,23 +84,26 @@ def scrape_current_games(retries, run_date, days_back):
             """)
             table_names = tables['table_name'].to_list()
             for game in game_ids:
-                # print(game)
+                print(game)
                 game_response = utils.establish_requests(f"https://stats.nba.com/stats/boxscoretraditionalv3?GameID={game}&StartPeriod=0&EndPeriod=14&StartRange=0&EndRange=0&RangeType=0")
                 advanced_response = utils.establish_requests(f"https://stats.nba.com/stats/boxscoreadvancedv3?EndPeriod=0&EndRange=0&GameID={game}&RangeType=0&StartPeriod=0&StartRange=0")
                 print('game repsonse code',game_response.status_code)
                 print('adv response code',advanced_response.status_code)
                 game_response = game_response.json()
+                print(game_response)
                 advanced_response = advanced_response.json()
 
                 utils.send_message(f'{advanced_response}')
                 # Home team players
                 home_players = game_response['boxScoreTraditional']['homeTeam']['players']
+                print(home_players)
                 home_advanced_players = advanced_response['boxScoreAdvanced']['homeTeam']['players']
                 home_player_adv_stats = pd.json_normalize(home_advanced_players)
                 home_df = pd.json_normalize(home_players)
 
                 # Away team players
                 away_players = game_response['boxScoreTraditional']['awayTeam']['players']
+                print(away_players)
                 away_advanced_players = advanced_response['boxScoreAdvanced']['awayTeam']['players']
                 away_player_adv_stats = pd.json_normalize(away_advanced_players)
                 away_df = pd.json_normalize(away_players)
@@ -113,7 +116,9 @@ def scrape_current_games(retries, run_date, days_back):
 
                 home_player_adv_stats['game_id'] = game
                 away_player_adv_stats['game_id'] = game                # Combine
+                print(home_df)
                 game_data = pd.concat([home_df, away_df], ignore_index=True) 
+                print(game_data)
 
                 advanced_game_data = pd.concat([home_player_adv_stats, away_player_adv_stats], ignore_index=True)
 
@@ -144,8 +149,9 @@ def scrape_current_games(retries, run_date, days_back):
                     'team': 'team_abbreviation'
                 }
 
+                print(game_data.columns)
                 game_data.rename(columns=rename_map, inplace=True)
-
+                print(game_data.columns)
                 game_data['min'] = game_data['min'].apply(lambda x: ''.join(x.split('.000000')) if isinstance(x, str) and '.000000' in x else x)
 
                 adv_rename_map = {col:col.replace('statistics.','') for col in advanced_game_data.columns} 
@@ -157,7 +163,6 @@ def scrape_current_games(retries, run_date, days_back):
                 print(game_data)
 
                 games.append(game_data)
-                print(games)
                 player_adv_games.append(advanced_game_data)
                 time.sleep(5)
             full_data = pd.concat(games)
@@ -176,6 +181,8 @@ def scrape_current_games(retries, run_date, days_back):
 
             full_data.columns = full_data.columns.str.replace('%', '_pct')
             full_data.columns = full_data.columns.str.replace('3', 'three_')
+            player_adv_data['personId'] = player_adv_data['personId'].apply(lambda x: int(x))
+
             if 'to' in full_data.columns:
                 full_data.rename(columns={'to': 'turnovers'}, inplace=True)
             df.columns = df.columns.str.replace('%', '_pct')
